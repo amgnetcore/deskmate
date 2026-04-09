@@ -9,6 +9,7 @@ services:
       - orchestrator
     networks:
       - deskmate-net
+    restart: unless-stopped
 
   orchestrator:
     build: ./orchestrator
@@ -20,30 +21,50 @@ services:
       - rag-service
     networks:
       - deskmate-net
+    restart: unless-stopped
 
   rag-service:
     build: ./rag-service
     ports:
       - '8000:8000'
+    environment:
+      - WEAVIATE_URL=http://weaviate:8080
+      - WEAVIATE_API_KEY=${WEAVIATE_API_KEY}
     depends_on:
-      - weaviate
+      weaviate:
+        condition: service_healthy
     networks:
       - deskmate-net
+    restart: unless-stopped
 
   weaviate:
     image: semitechnologies/weaviate:1.24.6
-    ports:
-      - '8080:8080'
+    # No ports: block — Weaviate is internal only, unreachable from the host
     environment:
       QUERY_DEFAULTS_LIMIT: '25'
-      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: 'true'
       PERSISTENCE_DATA_PATH: '/var/lib/weaviate'
       DEFAULT_VECTORIZER_MODULE: 'none'
       CLUSTER_HOSTNAME: 'node1'
+      # Disable anonymous access
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: 'false'
+      # Enable API key auth
+      AUTHENTICATION_APIKEY_ENABLED: 'true'
+      AUTHENTICATION_APIKEY_ALLOWED_KEYS: '${WEAVIATE_API_KEY}'
+      AUTHENTICATION_APIKEY_USERS: '${WEAVIATE_API_USER}'
+      # Enable authorization (required when auth is on)
+      AUTHORIZATION_ADMINLIST_ENABLED: 'true'
+      AUTHORIZATION_ADMINLIST_USERS: '${WEAVIATE_API_USER}'
     volumes:
       - weaviate-data:/var/lib/weaviate
     networks:
       - deskmate-net
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://localhost:8080/v1/.well-known/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
 volumes:
   weaviate-data:
