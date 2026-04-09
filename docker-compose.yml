@@ -1,0 +1,53 @@
+version: '3.9'
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - '5173:5173'
+    depends_on:
+      - orchestrator
+    networks:
+      - deskmate-net
+
+  orchestrator:
+    build: ./orchestrator
+    ports:
+      - '3000:3000'
+    environment:
+      - RAG_SERVICE_URL=http://rag-service:8000
+    depends_on:
+      - rag-service
+    networks:
+      - deskmate-net
+
+  rag-service:
+    build: ./rag-service
+    ports:
+      - '8000:8000'
+    depends_on:
+      - weaviate
+    networks:
+      - deskmate-net
+
+  weaviate:
+    image: semitechnologies/weaviate:1.24.6
+    ports:
+      - '8080:8080'
+    environment:
+      QUERY_DEFAULTS_LIMIT: '25'
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: 'true'
+      PERSISTENCE_DATA_PATH: '/var/lib/weaviate'
+      DEFAULT_VECTORIZER_MODULE: 'none'
+      CLUSTER_HOSTNAME: 'node1'
+    volumes:
+      - weaviate-data:/var/lib/weaviate
+    networks:
+      - deskmate-net
+
+volumes:
+  weaviate-data:
+
+networks:
+  deskmate-net:
+    driver: bridge
