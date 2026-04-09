@@ -28,15 +28,10 @@ cd deskmate
 npm install
 ```
 
-**Step 2 — Start Docker for Python/DB services only**
+**Step 2 — Start everything**
 ```bash
-docker-compose up rag-service weaviate
-```
-
-**Step 3 — Start JS services with hot-reload**
-```bash
-# Starts Vite (frontend) + ts-node-dev (orchestrator) together
-npm run dev
+# Starts rag-service + weaviate in Docker AND Vite + ts-node-dev locally, all in one terminal
+npm run dev:local
 ```
 
 ---
@@ -48,6 +43,7 @@ npm run dev
 | `npm install` | Installs deps for frontend + orchestrator in one shot |
 | `npm run build` | Compiles orchestrator → `dist/`, builds frontend → Vite output |
 | `npm run dev` | Starts Vite HMR (5173) + ts-node-dev (3000) together |
+| `npm run dev:local` | Starts rag-service + weaviate in Docker AND JS services locally |
 | `npm run watch` | Watches orchestrator `src/`, recompiles to `dist/` on every save |
 
 > `rag-service` is Python — no npm commands apply to it.
