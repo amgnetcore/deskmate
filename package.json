@@ -1,0 +1,16 @@
+{
+  "name": "deskmate",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "orchestrator"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "dev": "concurrently \"npm run dev --workspace=frontend\" \"npm run dev --workspace=orchestrator\"",
+    "watch": "npm run watch --workspace=orchestrator"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
