@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { asyncHandler } from '../modules/logging'
+import { asyncHandler } from '../utils/asyncHandler'
 
 const router = Router()
 
