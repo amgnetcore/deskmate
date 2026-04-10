@@ -31,6 +31,11 @@ services:
     environment:
       - WEAVIATE_URL=http://weaviate:8080
       - WEAVIATE_API_KEY=${WEAVIATE_API_KEY}
+      # HF_HOME points to a named volume so the model is downloaded once
+      # and reused across container restarts — avoids ~90MB download every time.
+      - HF_HOME=/cache/huggingface
+    volumes:
+      - huggingface-cache:/cache/huggingface
     depends_on:
       weaviate:
         condition: service_healthy
@@ -40,6 +45,12 @@ services:
 
   weaviate:
     image: semitechnologies/weaviate:1.24.6
+    # HTTP+gRPC ports are internal only — not exposed to the host
+    expose:
+      - "8080"
+      - "50051"
+    ports:
+      - "8080:8080"   # dev only — remove in production
     # No ports: block — Weaviate is internal only, unreachable from the host
     environment:
       QUERY_DEFAULTS_LIMIT: '25'
@@ -69,6 +80,7 @@ services:
 
 volumes:
   weaviate-data:
+  huggingface-cache:
 
 networks:
   deskmate-net:

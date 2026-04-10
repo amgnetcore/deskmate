@@ -1,0 +1,29 @@
+## VPN Setup Guide
+To connect to the corporate VPN, download and install the GlobalProtect client from the IT portal. Launch the application and enter vpn.company.com as the gateway address. Authenticate using your company email and password. When prompted, approve the MFA push notification on your registered device. If the connection fails, ensure your firewall is not blocking UDP port 4501. Contact the helpdesk if issues persist after restarting the client.
+
+## MFA Enrollment
+Multi-factor authentication is mandatory for all employee accounts. To enroll, log in to accounts.company.com and navigate to Security Settings. Click Add Authentication Method and select Microsoft Authenticator or a hardware token. Scan the QR code using the authenticator app on your mobile device. Enter the one-time code to verify enrollment. MFA must be set up within 48 hours of account creation or access will be suspended.
+
+## Password Policy
+All passwords must be at least 14 characters and include uppercase letters, lowercase letters, numbers, and special characters. Passwords expire every 90 days. Reuse of the last 10 passwords is prohibited. Accounts are locked after 5 consecutive failed login attempts. Password resets can be initiated via the self-service portal at reset.company.com or by contacting the helpdesk.
+
+## Software Installation Policy
+Only software approved by the IT department may be installed on company devices. Approved software is available through the Company App Store accessible from the taskbar. Requests for new software must be submitted via a helpdesk ticket with business justification. Unauthorized software installations violate compliance policy and may result in disciplinary action. Adobe Creative Suite and Microsoft Office 365 licenses are included for all employees.
+
+## Hardware Request Process
+To request new hardware such as a laptop, monitor, keyboard, or docking station, submit a ticket through the IT service portal. Include your department, manager name, and business justification. Hardware requests require manager approval before provisioning. Standard laptops are provisioned within 5 business days. Specialized equipment may take up to 15 business days. All hardware remains property of the company and must be returned upon termination.
+
+## Security Incident Reporting
+Any suspected security incident including malware infections, phishing emails, unauthorized access, or data breaches must be reported immediately to security@company.com. Do not attempt to remediate the incident yourself. Disconnect the affected device from the network but do not power it off. The security team will respond within 1 hour for critical incidents. Failure to report a security incident is a violation of company compliance policy and may result in disciplinary action.
+
+## Remote Work Policy
+Employees approved for remote work must use a company-issued device and connect via VPN at all times when accessing internal systems. Home network security is the employee's responsibility. Public Wi-Fi must never be used without VPN. Company data must not be stored on personal devices or personal cloud storage. Remote workers must maintain core hours of 10am to 3pm in their local timezone. Any changes to remote work arrangements must be approved by HR.
+
+## Email and Phishing Guidelines
+Never click links or open attachments in unsolicited emails. Verify sender identity before responding to requests for credentials, payments, or sensitive data. Phishing emails should be forwarded to phishing@company.com and then deleted. The IT department will never ask for your password via email. Suspicious emails that appear to come from internal addresses should be verified by calling the sender directly. All outbound emails containing sensitive data must use encryption.
+
+## Helpdesk Ticket SLA
+Priority 1 (critical system outage) tickets are responded to within 15 minutes and resolved within 4 hours. Priority 2 (major functionality impaired) tickets are responded to within 1 hour and resolved within 8 hours. Priority 3 (minor issues) tickets are responded to within 4 hours and resolved within 3 business days. Priority 4 (requests and inquiries) tickets are responded to within 1 business day and resolved within 5 business days. SLA timers run during business hours Monday to Friday 8am to 6pm.
+
+## Access Request Process
+Access to systems and applications is granted based on job role and principle of least privilege. To request access, submit a ticket specifying the system name, access level required, and business justification. All access requests require manager approval. Privileged access requests require additional sign-off from the system owner. Access is provisioned within 2 business days of approval. Access is automatically reviewed quarterly and revoked when no longer required or upon role change.

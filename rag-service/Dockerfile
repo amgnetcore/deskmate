@@ -3,7 +3,10 @@ FROM python:3.11-slim
 WORKDIR /app
 
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+# Install CPU-only torch first from PyTorch's own index — much smaller than the default GPU build
+RUN pip install --no-cache-dir --timeout=300 \
+    torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir --timeout=300 -r requirements.txt
 
 COPY . .
 

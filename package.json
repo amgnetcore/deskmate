@@ -9,7 +9,8 @@
     "build": "npm run build --workspaces --if-present",
     "dev": "concurrently \"npm run dev --workspace=frontend\" \"npm run dev --workspace=orchestrator\"",
     "dev:local": "concurrently \"docker-compose up rag-service weaviate\" \"npm run dev --workspace=frontend\" \"npm run dev --workspace=orchestrator\"",
-    "watch": "npm run watch --workspace=orchestrator"
+    "watch": "npm run watch --workspace=orchestrator",
+    "migrate": "node scripts/migrate.js"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
