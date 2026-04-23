@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 import weaviate
 from weaviate.auth import AuthApiKey
 from weaviate.classes.config import DataType, Property
-from weaviate.classes.query import Filter
+from weaviate.classes.query import Filter, MetadataQuery
 
 from app.core.config import config
 from app.utils.logger import log_debug, log_info, log_warn
@@ -130,6 +130,52 @@ async def delete_by_source(source: str, trace_id: str) -> int:
         data={"source": source, "deleted": count},
     )
     return count
+
+
+async def semantic_search(
+    vector: list[float],
+    top_k: int,
+    trace_id: str,
+) -> list[dict]:
+    """
+    Find the top_k KBArticle objects nearest to the given query vector.
+    Uses Weaviate's near_vector search — no keyword matching, pure vector similarity.
+
+    Returns each result with its properties and a score in [0, 1] where
+    1 = identical and 0 = completely dissimilar.
+    Score is derived from cosine distance: score = 1 - (distance / 2).
+    This works because our vectors are unit-normalised (normalize_embeddings=True).
+    """
+    def _search() -> list[dict]:
+        collection = _require_client().collections.get(_COLLECTION)
+        result = collection.query.near_vector(
+            near_vector=vector,
+            limit=top_k,
+            return_metadata=MetadataQuery(distance=True),
+        )
+
+        hits = []
+        for obj in result.objects:
+            distance = obj.metadata.distance or 0.0
+            score = round(1 - (distance / 2), 4)
+            hits.append({
+                "title":       obj.properties.get("title"),
+                "content":     obj.properties.get("content"),
+                "category":    obj.properties.get("category"),
+                "intent_type": obj.properties.get("intent_type"),
+                "keywords":    obj.properties.get("keywords", []),
+                "source":      obj.properties.get("source"),
+                "score":       score,
+            })
+        return hits
+
+    hits = await asyncio.to_thread(_search)
+    log_debug(
+        step="weaviate_semantic_search",
+        trace_id=trace_id,
+        data={"top_k": top_k, "hits": len(hits)},
+    )
+    return hits
 
 
 async def insert_article(article: dict, vector: list[float], trace_id: str) -> str:

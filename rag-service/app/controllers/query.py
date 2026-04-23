@@ -3,31 +3,48 @@ import time
 from fastapi import HTTPException
 
 from app.repositories import weaviate as weaviate_repo
+from app.utils.embeddings import generate_embedding
 from app.utils.logger import log_info, log_warn
 from app.utils.route_handler import handle_route
 
 
 @handle_route
-async def query_documents(query_text: str, trace_id: str) -> dict:
+async def query_documents(query_text: str, top_k: int, trace_id: str) -> dict:
     """
-    Business logic for RAG querying.
-    Validates readiness, delegates to repository, returns results.
+    RAG query pipeline:
+      1. Validate input
+      2. Embed the question using the same model used during ingestion
+      3. Run semantic search against Weaviate (nearest vector neighbours)
+      4. Return ranked results with scores
     """
-    log_info(step="query_start", trace_id=trace_id, data={"query": query_text})
+    if not query_text.strip():
+        raise HTTPException(status_code=422, detail="Query text cannot be empty")
 
+    log_info(step="query_start", trace_id=trace_id, data={"query": query_text, "top_k": top_k})
     start = time.perf_counter()
 
-    ready = await weaviate_repo.check_ready(trace_id)
-    if not ready:
-        log_warn(step="weaviate_not_ready", trace_id=trace_id)
-        raise HTTPException(status_code=502, detail="Weaviate not ready")
+    # Embed the question — must use the same model as ingestion so vector
+    # spaces are compatible. Mismatched models produce meaningless scores.
+    query_vector = await generate_embedding(query_text)
 
-    results = await weaviate_repo.query(query_text, trace_id)
+    # Semantic search — Weaviate finds the top_k nearest stored vectors
+    results = await weaviate_repo.semantic_search(
+        vector=query_vector,
+        top_k=top_k,
+        trace_id=trace_id,
+    )
+
+    latency = (time.perf_counter() - start) * 1000
 
     log_info(
         step="query_complete",
         trace_id=trace_id,
-        latency_ms=(time.perf_counter() - start) * 1000,
-        data={"result_count": len(results)},
+        latency_ms=latency,
+        data={"result_count": len(results), "top_score": results[0]["score"] if results else None},
     )
-    return {"results": results}
+
+    return {
+        "query":        query_text,
+        "results":      results,
+        "result_count": len(results),
+    }
